@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="深入了解 TB2 Diagnostics：如何诊断 AI Agent 在终端任务中的失败，并将诊断转化为工作流改进。">
+  <title>TB2 Diagnostics — 失败诊断详解</title>
+  <link rel="canonical" href="https://mogwai911.github.io/agent-failure-diagnosis-case-study/zh/">
+  <link rel="alternate" hreflang="en" href="https://mogwai911.github.io/agent-failure-diagnosis-case-study/">
+  <link rel="alternate" hreflang="zh-CN" href="https://mogwai911.github.io/agent-failure-diagnosis-case-study/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://mogwai911.github.io/agent-failure-diagnosis-case-study/">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="TB2 项目页面">
+      <a class="project-back" href="https://mogwai911.github.io/zh/work/">← 项目</a>
+      <div class="project-identity">
+        <strong>TB2 DIAGNOSTICS</strong>
+        <span>Agent 失败诊断系统</span>
+      </div>
+      <div class="nav-links">
+        <a href="https://mogwai911.github.io/zh/projects/tb2-diagnostics/">项目概览</a>
+        <a href="https://mogwai911.github.io/agent-failure-diagnosis-case-study/zh/" aria-current="page">诊断详解</a>
+        <a class="external-link" href="https://github.com/mogwai911/agent-failure-diagnosis-case-study" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+      <div class="language-switch" role="group" aria-label="语言">
+        <a href="../" lang="en" hreflang="en">EN</a>
+        <a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="true">中文</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">深度解析 · 失败诊断</p>
+        <h1 id="hero-title">
+          把 Agent 的失败变成可诊断、可迭代的问题
+          <span class="subtitle">将分散的 Agent 失败转化为可执行的工作流改进。</span>
+        </h1>
+        <p class="lead">
+          在 Deep Agents / Terminal-Bench 项目中，我关注的不是单次任务有没有跑通，而是当 Agent 在复杂 terminal task 中频繁失败时，如何判断失败集中在哪里、为什么失败，以及下一轮应该优化 prompt、tool、环境还是评测流程。
+        </p>
+        <div class="actions">
+          <a class="button" href="#roadmap">看诊断路线图</a>
+          <a class="button secondary" href="#validation">查看验证与文档</a>
+        </div>
+      </div>
+
+      <aside class="challenge-card" aria-label="真正的挑战">
+        <p class="label">真正的挑战</p>
+        <h2>真正难点不是 fail，而是不知道为什么 fail</h2>
+        <ol>
+          <li>Agent 失败率高，但原因并不单一。</li>
+          <li>pass/fail 只能说明结果，不能说明原因。</li>
+          <li>模型、环境、输出契约、调试策略和评测边界混在一起。</li>
+          <li>如果不做诊断，下一步优化只能靠猜。</li>
+          <li>目标是把失败转成可行动线索。</li>
+        </ol>
+      </aside>
+    </section>
+
+    <nav class="page-toc" aria-label="本页目录">
+      <span>本页目录</span>
+      <div>
+        <a href="#roadmap">诊断路线图</a>
+        <a href="#mapping">失败与动作</a>
+        <a href="#validation">验证与文档</a>
+      </div>
+    </nav>
+
+    <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <p class="kicker">诊断路线图</p>
+        <h2 id="roadmap-title">从失败记录到优化动作</h2>
+        <p>
+          这条路线图把人机分工嵌入每一步：系统提供执行与反馈，我负责判断失败是否代表真实模式，并把诊断转成下一轮 workflow 调整。
+        </p>
+      </div>
+
+      <div class="roadmap">
+        <article class="roadmap-step">
+          <div class="node">01</div>
+          <div class="step-body">
+            <div class="step-title"><h3>Agent 执行</h3><span>执行</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>Agent 在真实 terminal task 中执行任务，生成代码、运行命令、处理报错并产出结果。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>读取任务、操作环境、尝试实现和自检。</p></div>
+              <div class="note"><strong>我的判断</strong><p>关注任务目标是否被正确理解，以及执行过程是否偏离验收要求。</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="roadmap-step">
+          <div class="node">02</div>
+          <div class="step-body">
+            <div class="step-title"><h3>验收结果</h3><span>结果</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>benchmark verifier 判断任务是否通过，但 pass/fail 本身不解释失败原因。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>返回验收结果、测试失败信息或运行异常。</p></div>
+              <div class="note"><strong>我的判断</strong><p>不把 fail 当成终点，而是把它作为诊断入口。</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="roadmap-step">
+          <div class="node">03</div>
+          <div class="step-body">
+            <div class="step-title"><h3>失败抽样</h3><span>证据</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>从失败 runs 中抽取关键轨迹、错误信息、输出产物和 verifier 反馈。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>提供运行轨迹、命令结果、错误输出和工件状态。</p></div>
+              <div class="note"><strong>我的判断</strong><p>筛选能代表问题模式的失败案例，避免被单个偶然错误带偏。</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="roadmap-step">
+          <div class="node">04</div>
+          <div class="step-body">
+            <div class="step-title"><h3>人工复核</h3><span>判断</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>人工复核失败案例，判断失败发生在模型理解、环境、契约、调试策略还是评测边界。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>暴露可观察证据，但不替代最终归因。</p></div>
+              <div class="note"><strong>我的判断</strong><p>建立人工判断标准，避免把环境或评测问题误判成模型能力问题。</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="roadmap-step">
+          <div class="node">05</div>
+          <div class="step-body">
+            <div class="step-title"><h3>失败诊断</h3><span>分类</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>将失败归入可比较的类别，例如 contract mismatch、environment failure、debug loop drift、task meaning error。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>辅助整理 evidence pack 和候选诊断标签。</p></div>
+              <div class="note"><strong>我的判断</strong><p>把分散失败变成可统计、可复查、可讨论的诊断标签。</p></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="roadmap-step">
+          <div class="node">06</div>
+          <div class="step-body">
+            <div class="step-title"><h3>优化决策</h3><span>行动</span></div>
+            <div class="step-grid">
+              <div class="note"><strong>发生了什么</strong><p>根据集中失败类型决定下一轮优化 prompt、tool protocol、environment constraint、post-run check 或 verifier boundary。</p></div>
+              <div class="note"><strong>AI / 系统做什么</strong><p>执行修订后的流程并产生下一轮可比较结果。</p></div>
+              <div class="note"><strong>我的判断</strong><p>把诊断结果转化为具体 workflow 调整，而不是盲目换模型或继续试错。</p></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="mapping" class="section" aria-labelledby="mapping-title">
+      <div class="section-head">
+        <p class="kicker">失败类型 → 优化动作</p>
+        <h2 id="mapping-title">从失败类型到优化动作</h2>
+        <p>
+          首页不展开过细技术案例，只保留失败类型与下一步动作的对应关系。更具体的 WAL、长时间调试、矩阵形状等案例放在 supporting docs。
+        </p>
+      </div>
+
+      <table class="mapping">
+        <thead>
+          <tr>
+            <th>失败类型</th>
+            <th>含义</th>
+            <th>改进方向</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>输出契约不匹配</td>
+            <td>产物看起来对，但路径、格式或接口不符合验收。</td>
+            <td>加强输出契约和 post-run check。</td>
+          </tr>
+          <tr>
+            <td>环境故障</td>
+            <td>依赖、权限、限流或环境配置导致任务失败。</td>
+            <td>隔离环境问题，不误判成模型能力失败。</td>
+          </tr>
+          <tr>
+            <td>调试循环偏移</td>
+            <td>Agent 局部修补很多，但没有改变失败策略。</td>
+            <td>设置停止条件，回到 strategy-level 修正。</td>
+          </tr>
+          <tr>
+            <td>任务理解错误</td>
+            <td>方法合理，但理解错了任务目标。</td>
+            <td>改任务解析和隐藏约束提取。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="validation" class="section" aria-labelledby="validation-title">
+      <div class="validation">
+        <div>
+          <p class="kicker">验证与文档</p>
+          <h2 id="validation-title">这套诊断是否可靠？</h2>
+          <p>
+            这些数字不是 leaderboard 成绩，而是用来检查诊断标签与人工判断的一致性。任务通过率快照和更细证据放在详细文档中，不在主页展开。
+          </p>
+          <div class="validation-card">
+            <p class="label">诊断结果是否与人工复核一致？</p>
+            <div class="agreement">
+              <div class="agreement-row"><strong>开发集</strong><span>88% 严格 / 92% 宽松</span></div>
+              <div class="agreement-row"><strong>测试集</strong><span>70% 严格 / 75% 宽松</span></div>
+            </div>
+            <p>
+              这些结果说明：诊断体系已经能捕捉一部分稳定模式，同时 test gap 也保留了继续细化判断边界的空间。
+            </p>
+          </div>
+          <div class="callout">
+            最大收获：优化 Agent 不是盲目换模型，而是先知道失败属于系统的哪一层。
+          </div>
+        </div>
+
+        <aside class="validation-card">
+          <p class="label">支撑文档</p>
+          <ul class="docs-list">
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study#readme" target="_blank" rel="noopener noreferrer"><span>README</span><small>项目介绍</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study/blob/main/docs/case_study.md" target="_blank" rel="noopener noreferrer"><span>项目复盘</span><small>研究笔记</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study/blob/main/docs/evaluation.md" target="_blank" rel="noopener noreferrer"><span>评测笔记</span><small>诊断细节 · 英文</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study/blob/main/docs/failure_cases.md" target="_blank" rel="noopener noreferrer"><span>失败案例</span><small>案例 · 英文</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study/blob/main/sanitized_examples/example_agent_trace.md" target="_blank" rel="noopener noreferrer"><span>脱敏轨迹</span><small>执行轨迹 · 英文</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study/blob/main/assets/result_table.md" target="_blank" rel="noopener noreferrer"><span>结果表</span><small>快照 · 英文</small></a></li>
+            <li><a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study" target="_blank" rel="noopener noreferrer"><span>GitHub 仓库</span><small>源文件</small></a></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footnote">
+    <div class="footnote-inner">
+      <p>
+        本页面使用公开 benchmark 数据集相关结果。出于隐私与安全考虑，个人信息、本地路径、环境配置、凭证和原始本地运行轨迹不包含在公开仓库中。
+      </p>
+      <a href="https://github.com/mogwai911/agent-failure-diagnosis-case-study" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+    </div>
+  </footer>
+
+</body>
+</html>

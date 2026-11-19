@@ -4,7 +4,7 @@
 
 这是一份偏研究笔记风格的作品展示：我在 Deep Agents / Terminal-Bench 项目中关注的不是单次任务有没有跑通，而是当 Agent 在复杂 terminal task 中频繁失败时，如何判断失败集中在哪里、为什么失败，以及下一轮应该优化 prompt、tool、环境还是评测流程。
 
-**网页版：** [GitHub Pages 展示页](https://mogwai911.github.io/agent-failure-diagnosis-case-study/)；本地预览可打开 [index.html](index.html)。
+**网页版：** [English（默认）](https://mogwai911.github.io/agent-failure-diagnosis-case-study/) · [中文](https://mogwai911.github.io/agent-failure-diagnosis-case-study/zh/)。两版均提供完整诊断详解，可在页首切换语言；本地预览可打开 [英文版](index.html) 或 [中文版](zh/index.html)。
 **详细文档：** 见 [项目复盘](docs/case_study.md)、[工作流](docs/workflow.md)、[评测笔记](docs/evaluation.md) 和 [失败案例](docs/failure_cases.md)。
 
 ## 30 秒概览
@@ -64,6 +64,8 @@ Agent Runs -> Verifier Result -> Failure Sampling -> Human Review -> Failure Dia
 ```text
 .
 ├── index.html
+├── zh/
+│   └── index.html
 ├── README.md
 ├── docs/
 │   ├── case_study.md
@@ -71,6 +73,7 @@ Agent Runs -> Verifier Result -> Failure Sampling -> Human Review -> Failure Dia
 │   ├── evaluation.md
 │   └── failure_cases.md
 ├── assets/
+│   ├── styles.css
 │   ├── workflow.mmd
 │   └── result_table.md
 └── sanitized_examples/
@@ -95,5 +98,5 @@ Agent Runs -> Verifier Result -> Failure Sampling -> Human Review -> Failure Dia
 发布或分发仓库前，仍需确认：
 
 - 不存在任何私有路径、凭证、token、邮箱、电话或个人信息；
-- 若页面未托管在标准 `github.io/<repo>` 路径下，`index.html` 中的 GitHub 仓库 URL 和默认分支正确；
+- 若页面迁移到其他域名或仓库，两版 HTML 中的规范链接、语言链接和 GitHub 文档链接已同步更新；
 - 许可证或使用说明符合预期的公开发布。
