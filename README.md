@@ -10,6 +10,24 @@ This case study documents my work with LangChain Deep Agents on Terminal-Bench 2
 
 **Supporting documents** · [Case study (Chinese)](docs/case_study.md) · [Workflow notes](docs/workflow.md) · [Evaluation notes](docs/evaluation.md) · [Failure cases](docs/failure_cases.md)
 
+## Research report and reproducible archive
+
+Read the [English research report](research/report.md) or [download the typeset PDF](research/report.pdf). Gemini 4 Carbon authored the report from Kaiyuan Zhu’s experimental archive.
+
+| To inspect | Start here |
+| --- | --- |
+| First-run outcomes | [163 pseudonymous trials](data/baseline_trials.csv), [field definitions and extraction procedure](docs/baseline-data.md) |
+| Human and model diagnoses | [Human labels, surviving paired labels, and historical counts](data/diagnostics/), [data provenance and scoring conventions](docs/diagnostic-data.md) |
+| Original implementation and decision rules | [Historical label validator, template, taxonomy, and rubric](historical/) |
+| Post-run review code | [Offline review utility, taxonomy, and examples](diagnostics/) |
+
+To recompute the baseline counts and inspect the available judge comparisons from a local copy, run:
+
+~~~sh
+python tools/summarize_baseline.py
+python tools/score_labels.py --snapshot final_test --format json
+~~~
+
 ## 30-second overview
 
 A verifier's pass/fail result tells me whether an agent completed a task. Improving the workflow also requires understanding where the run went wrong.

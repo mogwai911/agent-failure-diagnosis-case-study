@@ -1,0 +1,23 @@
+{
+  "results": {
+    "tool": {
+      "name": "synthetic-fixture"
+    },
+    "summary": {
+      "tests": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "tests": [
+      {
+        "name": "writes the requested table",
+        "status": "passed"
+      },
+      {
+        "name": "table includes weekday trips only",
+        "status": "failed",
+        "message": "Expected weekday service only. A Saturday row was present."
+      }
+    ]
+  }
+}

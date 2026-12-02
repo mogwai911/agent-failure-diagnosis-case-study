@@ -1,0 +1,12 @@
+{
+  "trial_name": "llm-inference-batching-scheduler__yzq8aDk",
+  "verifier_result": {
+    "rewards": {
+      "reward": 0.0
+    }
+  },
+  "exception_info": {
+    "exception_type": "AgentTimeoutError",
+    "exception_message": "Agent execution timed out after 1800.0 seconds"
+  }
+}

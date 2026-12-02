@@ -1,0 +1,17 @@
+[
+  {
+    "source": "case_notes.md",
+    "ref": "Request",
+    "excerpt": "The request was to include only trips departing on weekdays."
+  },
+  {
+    "source": "case_notes.md",
+    "ref": "Handover note",
+    "excerpt": "I included every trip on a route that operates on at least one weekday."
+  },
+  {
+    "source": "verifier/ctrf.json",
+    "ref": "results.tests[1]",
+    "excerpt": "Expected weekday service only. A Saturday row was present."
+  }
+]

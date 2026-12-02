@@ -1,0 +1,9 @@
+{
+  "trial_name": "llm-inference-batching-scheduler__yzq8aDk",
+  "taxonomy_version": "tax_v0",
+  "judge_version": "judge_v0.1",
+  "l1": "timeout",
+  "l2_primary": "timeout.slow_progress",
+  "l2_secondary": [],
+  "confidence": 0.9
+}

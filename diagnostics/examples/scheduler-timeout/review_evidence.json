@@ -1,0 +1,22 @@
+[
+  {
+    "source": "result.json",
+    "ref": "exception_info.exception_message",
+    "excerpt": "Agent execution timed out after 1800.0 seconds"
+  },
+  {
+    "source": "verifier/ctrf.json",
+    "ref": "results.summary (selected fields)",
+    "excerpt": "{\"tests\": 6, \"passed\": 4, \"failed\": 2, \"skipped\": 0, \"pending\": 0, \"other\": 0}"
+  },
+  {
+    "source": "verifier/ctrf.json",
+    "ref": "test_performance_thresholds, selected assertion text from original verifier",
+    "excerpt": "AssertionError: bucket1 cost 313699957336.0 > 3.0e11"
+  },
+  {
+    "source": "archived human review",
+    "ref": "human_label.json: cause (an annotator observation, not independently replayed)",
+    "excerpt": "creating 20+ versions with incremental improvements"
+  }
+]
